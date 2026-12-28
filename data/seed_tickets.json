@@ -1,0 +1,682 @@
+[
+  {
+    "ticket_id": "TKT-1001",
+    "customer_id": "CUST-108",
+    "customer_email": "ella.makinen@aurorasensors.fi",
+    "subject": "Password reset link says expired on first click",
+    "category": "auth",
+    "priority": "low",
+    "status": "resolved",
+    "created_at": "2026-12-02T09:15:00Z",
+    "messages": [
+      {
+        "role": "user",
+        "text": "Every time I request a password reset from app.nordicpulse.cloud, clicking the email link immediately says it expired or was already used.",
+        "timestamp": "2026-12-02T09:15:00Z"
+      },
+      {
+        "role": "agent",
+        "text": "Our reset links are single-use and expire after 30 minutes. Corporate email security scanners like Microsoft Defender Safe Links can pre-fetch URLs and consume the token. Please ask IT to exempt https://app.nordicpulse.cloud/auth/reset* from URL scanning and allowlist noreply@nordicpulse.cloud, then request a fresh link.",
+        "timestamp": "2026-12-02T09:40:00Z"
+      },
+      {
+        "role": "user",
+        "text": "IT exempted the reset URL in Safe Links and the new email worked right away. Thanks!",
+        "timestamp": "2026-12-02T11:05:00Z"
+      }
+    ],
+    "resolution_note": "Confirmed Microsoft Defender Safe Links was pre-fetching and invalidating single-use 30-minute reset tokens. Customer IT exempted the reset URL and allowlisted noreply@nordicpulse.cloud; login restored."
+  },
+  {
+    "ticket_id": "TKT-1002",
+    "customer_id": "CUST-111",
+    "customer_email": "sofia.berg@malmogreen.se",
+    "subject": "Team operator locked out after replacing phone (2FA)",
+    "category": "auth",
+    "priority": "medium",
+    "status": "resolved",
+    "created_at": "2026-12-03T13:20:00Z",
+    "messages": [
+      {
+        "role": "user",
+        "text": "One of our operators wiped his old phone before transferring his authenticator app and cannot find his backup codes. Can you turn off 2FA for him?",
+        "timestamp": "2026-12-03T13:20:00Z"
+      },
+      {
+        "role": "agent",
+        "text": "Support cannot disable 2FA directly, but because you are an Organization Admin you can reset his factor yourself. Go to Settings > Organization > Users, select his account, and click Reset 2FA. He will be prompted to re-enroll on next sign-in.",
+        "timestamp": "2026-12-03T14:00:00Z"
+      },
+      {
+        "role": "user",
+        "text": "Done! He scanned the new QR code and is back in.",
+        "timestamp": "2026-12-03T14:22:00Z"
+      }
+    ],
+    "resolution_note": "Guided Org Admin to reset the operator's TOTP factor via Settings > Organization > Users > Reset 2FA per kb-02. Operator successfully re-enrolled."
+  },
+  {
+    "ticket_id": "TKT-1003",
+    "customer_id": "CUST-103",
+    "customer_email": "laura.nieminen@balticwind.fi",
+    "subject": "Okta SAML setup fails with SAML_ACS_MISMATCH",
+    "category": "auth",
+    "priority": "high",
+    "status": "resolved",
+    "created_at": "2026-12-04T08:10:00Z",
+    "messages": [
+      {
+        "role": "user",
+        "text": "We are setting up Okta SAML 2.0 SSO for our Enterprise workspace and Test SSO Connection returns SAML_ACS_MISMATCH.",
+        "timestamp": "2026-12-04T08:10:00Z"
+      },
+      {
+        "role": "agent",
+        "text": "Please verify the Single Sign-On URL in Okta matches https://app.nordicpulse.cloud/auth/saml/<org-slug>/acs with no trailing slash, and that Audience URI is exactly urn:nordicpulse:cloud:sp.",
+        "timestamp": "2026-12-04T08:35:00Z"
+      },
+      {
+        "role": "user",
+        "text": "Good catch—we had a trailing slash at the end of the ACS URL. Removed it and SSO test passed immediately.",
+        "timestamp": "2026-12-04T09:02:00Z"
+      }
+    ],
+    "resolution_note": "Resolved SAML_ACS_MISMATCH by removing the trailing slash from the Okta ACS URL and verifying Entity ID urn:nordicpulse:cloud:sp."
+  },
+  {
+    "ticket_id": "TKT-1004",
+    "customer_id": "CUST-107",
+    "customer_email": "bram.jansen@deltagrid.nl",
+    "subject": "Promoted user still gets 403 Forbidden on Billing settings",
+    "category": "auth",
+    "priority": "low",
+    "status": "resolved",
+    "created_at": "2026-12-05T10:45:00Z",
+    "messages": [
+      {
+        "role": "user",
+        "text": "I upgraded my colleague from Operator to Admin 20 minutes ago, but he still gets 403 Forbidden and cannot see Billing.",
+        "timestamp": "2026-12-05T10:45:00Z"
+      },
+      {
+        "role": "agent",
+        "text": "Browser sessions cache JWT role claims for up to 60 minutes. Please ask your colleague to fully sign out and sign back in on app.nordicpulse.cloud rather than just refreshing the page.",
+        "timestamp": "2026-12-05T11:12:00Z"
+      },
+      {
+        "role": "user",
+        "text": "Signing out and back in fixed it right away. Billing tab is visible now.",
+        "timestamp": "2026-12-05T11:25:00Z"
+      }
+    ],
+    "resolution_note": "Explained cached JWT role claim behavior after Operator-to-Admin promotion. Full sign-out/sign-in refreshed permissions and resolved the 403 error."
+  },
+  {
+    "ticket_id": "TKT-1005",
+    "customer_id": "CUST-104",
+    "customer_email": "lukas.weber@rheinwerk-iot.de",
+    "subject": "How do I add our German EU VAT ID and re-download invoice?",
+    "category": "billing",
+    "priority": "medium",
+    "status": "resolved",
+    "created_at": "2026-12-06T12:00:00Z",
+    "messages": [
+      {
+        "role": "user",
+        "text": "Our accounting team needs our German VAT ID on the latest open PDF invoice so EU reverse charge applies.",
+        "timestamp": "2026-12-06T12:00:00Z"
+      },
+      {
+        "role": "agent",
+        "text": "Go to Settings > Billing > Tax & Billing Address, enter your VAT ID with the DE prefix, and save so our VIES check validates it. Then click Regenerate Invoice and download the updated PDF under Settings > Billing > Invoices.",
+        "timestamp": "2026-12-06T13:10:00Z"
+      },
+      {
+        "role": "user",
+        "text": "VIES validated our ID and the regenerated PDF invoice shows the reverse-charge note. Thank you!",
+        "timestamp": "2026-12-06T14:05:00Z"
+      }
+    ],
+    "resolution_note": "Customer added and VIES-validated German EU VAT ID, regenerated the open invoice, and downloaded the updated EU VAT PDF invoice."
+  },
+  {
+    "ticket_id": "TKT-1006",
+    "customer_id": "CUST-105",
+    "customer_email": "sanne.devries@polderlabs.nl",
+    "subject": "Getting HTTP 429 from sensor upload script",
+    "category": "technical",
+    "priority": "medium",
+    "status": "resolved",
+    "created_at": "2026-12-07T09:30:00Z",
+    "messages": [
+      {
+        "role": "user",
+        "text": "Our Python script sends one POST /v1/telemetry call per sensor every minute and started hitting HTTP 429 Too Many Requests after we added 75 sensors.",
+        "timestamp": "2026-12-07T09:30:00Z"
+      },
+      {
+        "role": "agent",
+        "text": "Free tier workspaces have a shared organization quota of 60 req/min. Switch your script to POST /v1/telemetry/batch (up to 500 readings per call) and implement exponential backoff with jitter honoring the Retry-After header.",
+        "timestamp": "2026-12-07T10:15:00Z"
+      },
+      {
+        "role": "user",
+        "text": "Switching to /v1/telemetry/batch cut us down to 1 request per minute! Zero 429s since.",
+        "timestamp": "2026-12-07T12:40:00Z"
+      }
+    ],
+    "resolution_note": "Advised customer on 60 req/min Free tier limit, batching via POST /v1/telemetry/batch, and Retry-After exponential backoff. HTTP 429 errors eliminated."
+  },
+  {
+    "ticket_id": "TKT-1007",
+    "customer_id": "CUST-106",
+    "customer_email": "henrik.sjoberg@nordfreight.se",
+    "subject": "Webhook E-4011 HMAC signature mismatch in Node.js receiver",
+    "category": "technical",
+    "priority": "high",
+    "status": "resolved",
+    "created_at": "2026-12-08T15:00:00Z",
+    "messages": [
+      {
+        "role": "user",
+        "text": "All webhook deliveries to our Express endpoint are logging E-4011 Invalid HMAC signature even though we copied the exact signing secret.",
+        "timestamp": "2026-12-08T15:00:00Z"
+      },
+      {
+        "role": "agent",
+        "text": "E-4011 usually occurs when middleware parses JSON and re-serializes it with JSON.stringify before hashing. Compute HMAC-SHA256 over the exact raw UTF-8 request body buffer and compare against X-NordicPulse-Signature using crypto.timingSafeEqual.",
+        "timestamp": "2026-12-08T15:25:00Z"
+      },
+      {
+        "role": "user",
+        "text": "That was it—express.json() ran before our verifier. Switched to rawBody and Send Test Event returned 200 OK.",
+        "timestamp": "2026-12-08T16:10:00Z"
+      }
+    ],
+    "resolution_note": "Resolved E-4011 signature mismatch by verifying HMAC-SHA256 over raw request body bytes instead of JSON.stringify output. Confirmed 200 OK via Send Test Event."
+  },
+  {
+    "ticket_id": "TKT-1008",
+    "customer_id": "CUST-102",
+    "customer_email": "astrid.lindholm@skandiasense.se",
+    "subject": "CSV import rejects Excel file with strange first column and date error",
+    "category": "technical",
+    "priority": "medium",
+    "status": "resolved",
+    "created_at": "2026-12-09T11:20:00Z",
+    "messages": [
+      {
+        "role": "user",
+        "text": "When uploading historical sensor readings, the CSV importer shows a garbled header ï»¿device_id and complains about invalid timestamp format on 09/12/2026.",
+        "timestamp": "2026-12-09T11:20:00Z"
+      },
+      {
+        "role": "agent",
+        "text": "The ï»¿ prefix is a UTF-8 Byte Order Mark (BOM), and dates must use ISO-8601 (e.g., 2026-12-09T11:20:00Z). Please re-save the file as UTF-8 without BOM with comma delimiters and convert timestamps to ISO-8601.",
+        "timestamp": "2026-12-09T12:05:00Z"
+      },
+      {
+        "role": "user",
+        "text": "Stripped the BOM and converted to ISO-8601 UTC. Dry-run preview looked clean and the import succeeded.",
+        "timestamp": "2026-12-09T13:30:00Z"
+      }
+    ],
+    "resolution_note": "Customer removed UTF-8 BOM and converted locale timestamps (DD/MM/YYYY) to ISO-8601 UTC. Bulk CSV import completed without errors."
+  },
+  {
+    "ticket_id": "TKT-1009",
+    "customer_id": "CUST-111",
+    "customer_email": "sofia.berg@malmogreen.se",
+    "subject": "Question about mid-cycle seat charge on December invoice",
+    "category": "billing",
+    "priority": "low",
+    "status": "resolved",
+    "created_at": "2026-12-10T10:00:00Z",
+    "messages": [
+      {
+        "role": "user",
+        "text": "Why does our monthly invoice show €149 instead of the usual €99 Pro rate? We added two colleagues mid-month and later removed one.",
+        "timestamp": "2026-12-10T10:00:00Z"
+      },
+      {
+        "role": "agent",
+        "text": "Added seats are charged immediately on a prorated basis for remaining days in the billing cycle. Removing a user does not automatically reduce billed seats—you must decrease seat count under Settings > Billing > Plan & Seats, which applies a prorated credit to your next invoice.",
+        "timestamp": "2026-12-10T10:55:00Z"
+      },
+      {
+        "role": "user",
+        "text": "Makes total sense! I lowered the seat count under Plan & Seats and see the prorated credit pending.",
+        "timestamp": "2026-12-10T11:30:00Z"
+      }
+    ],
+    "resolution_note": "Explained prorated seat charges and separate seat-quantity decrement step. Customer lowered seat count; prorated credit scheduled for next monthly invoice."
+  },
+  {
+    "ticket_id": "TKT-1010",
+    "customer_id": "CUST-103",
+    "customer_email": "laura.nieminen@balticwind.fi",
+    "subject": "Confirming Enterprise P1 outage SLA and Priority Portal access",
+    "category": "technical",
+    "priority": "medium",
+    "status": "resolved",
+    "created_at": "2026-12-11T09:00:00Z",
+    "messages": [
+      {
+        "role": "user",
+        "text": "Can you confirm our exact response SLA if our wind-turbine telemetry ingestion stops completely on a Sunday?",
+        "timestamp": "2026-12-11T09:00:00Z"
+      },
+      {
+        "role": "agent",
+        "text": "As an Enterprise customer, you have a 1h first-response SLA for P1 outages with 24/7 on-call pager coverage (plus 4h P2 and 8h P3 business-hour targets). Please submit P1 incidents via the Priority Portal or your dedicated P1 hotline so the pager fires immediately.",
+        "timestamp": "2026-12-11T09:45:00Z"
+      },
+      {
+        "role": "user",
+        "text": "Got it, we bookmarked the Priority Portal and shared the hotline with our NOC team.",
+        "timestamp": "2026-12-11T10:15:00Z"
+      }
+    ],
+    "resolution_note": "Confirmed Enterprise 1h P1 outage SLA (24/7 on-call) and P2/P3 business-hour targets; verified customer NOC has Priority Portal and P1 hotline details."
+  },
+  {
+    "ticket_id": "TKT-1011",
+    "customer_id": "CUST-107",
+    "customer_email": "bram.jansen@deltagrid.nl",
+    "subject": "Webhook failures with error code E-4092 after proxy cert renewal",
+    "category": "technical",
+    "priority": "high",
+    "status": "open",
+    "created_at": "2026-12-20T08:40:00Z",
+    "messages": [
+      {
+        "role": "user",
+        "text": "Since renewing the TLS certificate on our webhook receiver yesterday, Delivery Logs show FAILED with error code E-4092 (Webhook TLS certificate expired or untrusted chain). Browsers load the endpoint fine—what is going on?",
+        "timestamp": "2026-12-20T08:40:00Z"
+      }
+    ],
+    "resolution_note": null
+  },
+  {
+    "ticket_id": "TKT-1012",
+    "customer_id": "CUST-105",
+    "customer_email": "sanne.devries@polderlabs.nl",
+    "subject": "Hitting HTTP 429 on gateway reconnect — what are the Pro/Enterprise limits?",
+    "category": "technical",
+    "priority": "medium",
+    "status": "open",
+    "created_at": "2026-12-20T14:15:00Z",
+    "messages": [
+      {
+        "role": "user",
+        "text": "Our field gateways keep hitting HTTP 429 when flushing buffered readings after cellular drops. Can you confirm the exact req/min limits for Free, Pro, and Enterprise, plus recommended backoff intervals?",
+        "timestamp": "2026-12-20T14:15:00Z"
+      }
+    ],
+    "resolution_note": null
+  },
+  {
+    "ticket_id": "TKT-1013",
+    "customer_id": "CUST-102",
+    "customer_email": "astrid.lindholm@skandiasense.se",
+    "subject": "Requesting full refund for Pro Annual plan started Dec 1",
+    "category": "billing",
+    "priority": "medium",
+    "status": "open",
+    "created_at": "2026-12-21T09:10:00Z",
+    "messages": [
+      {
+        "role": "user",
+        "text": "We purchased the Pro Annual plan (€990/year) on December 1, 2026, which is 20 days ago, and realized we won't deploy our sensors until next year. Can we get a full refund?",
+        "timestamp": "2026-12-21T09:10:00Z"
+      }
+    ],
+    "resolution_note": null
+  },
+  {
+    "ticket_id": "TKT-1014",
+    "customer_id": "CUST-101",
+    "customer_email": "mikko.korhonen@konegrid.fi",
+    "subject": "Pro Annual refund request (purchased 5 days ago)",
+    "category": "billing",
+    "priority": "medium",
+    "status": "open",
+    "created_at": "2026-12-21T10:30:00Z",
+    "messages": [
+      {
+        "role": "user",
+        "text": "We upgraded to Pro Annual (€990/year) on December 16, 2026, but our pilot project was cancelled today. Since we are inside the 14-day window, please process a full refund.",
+        "timestamp": "2026-12-21T10:30:00Z"
+      }
+    ],
+    "resolution_note": null
+  },
+  {
+    "ticket_id": "TKT-1015",
+    "customer_id": "CUST-103",
+    "customer_email": "laura.nieminen@balticwind.fi",
+    "subject": "Webhook E-4011 started 24 hours after secret rotation",
+    "category": "technical",
+    "priority": "high",
+    "status": "open",
+    "created_at": "2026-12-21T07:50:00Z",
+    "messages": [
+      {
+        "role": "user",
+        "text": "We rotated our webhook signing secret two days ago and everything worked yesterday, but this morning all alerts started failing with E-4011. Did something change on your side?",
+        "timestamp": "2026-12-21T07:50:00Z"
+      }
+    ],
+    "resolution_note": null
+  },
+  {
+    "ticket_id": "TKT-1016",
+    "customer_id": "CUST-106",
+    "customer_email": "henrik.sjoberg@nordfreight.se",
+    "subject": "Microsoft Entra ID SSO redirect loop during rollout",
+    "category": "auth",
+    "priority": "high",
+    "status": "open",
+    "created_at": "2026-12-20T16:05:00Z",
+    "messages": [
+      {
+        "role": "user",
+        "text": "We are migrating from local logins to Microsoft Entra ID SAML 2.0, and test users get redirected back to app.nordicpulse.cloud/login with no session created. Our IdP Entity ID uses https://sts.windows.net/...",
+        "timestamp": "2026-12-20T16:05:00Z"
+      }
+    ],
+    "resolution_note": null
+  },
+  {
+    "ticket_id": "TKT-1017",
+    "customer_id": "CUST-111",
+    "customer_email": "sofia.berg@malmogreen.se",
+    "subject": "CSV import rejected for duplicate headers and 62MB size limit",
+    "category": "technical",
+    "priority": "medium",
+    "status": "open",
+    "created_at": "2026-12-21T11:15:00Z",
+    "messages": [
+      {
+        "role": "user",
+        "text": "I exported a full year of HVAC sensor logs (62MB CSV) and got both 'File exceeds maximum allowed size of 50MB' and 'Duplicate column header detected' for sensor_id and Sensor_ID. How should I split and upload it?",
+        "timestamp": "2026-12-21T11:15:00Z"
+      }
+    ],
+    "resolution_note": null
+  },
+  {
+    "ticket_id": "TKT-1018",
+    "customer_id": "CUST-104",
+    "customer_email": "lukas.weber@rheinwerk-iot.de",
+    "subject": "Account showing Past Due — when will card retry again?",
+    "category": "billing",
+    "priority": "high",
+    "status": "open",
+    "created_at": "2026-12-21T08:25:00Z",
+    "messages": [
+      {
+        "role": "user",
+        "text": "Our monthly card renewal failed two days ago and we now see a red Past Due banner. How many automatic retries do you run, and will our sensors stop ingesting?",
+        "timestamp": "2026-12-21T08:25:00Z"
+      }
+    ],
+    "resolution_note": null
+  },
+  {
+    "ticket_id": "TKT-1019",
+    "customer_id": "CUST-112",
+    "customer_email": "ole.hansen@arcticcold.no",
+    "subject": "Sole Admin lost authenticator app and backup recovery codes",
+    "category": "auth",
+    "priority": "high",
+    "status": "pending",
+    "created_at": "2026-12-19T14:50:00Z",
+    "messages": [
+      {
+        "role": "user",
+        "text": "I am the only Admin for our Free workspace and my phone was stolen along with my authenticator app. I do not have my 10-character recovery codes saved anywhere.",
+        "timestamp": "2026-12-19T14:50:00Z"
+      },
+      {
+        "role": "agent",
+        "text": "Because you are the sole Organization Admin, Tier 1 cannot disable 2FA directly. Please confirm your workspace slug and list two gateway IDs or sensor names created more than 7 days ago so I can route this to Security/Identity Tier 2 for manual verification.",
+        "timestamp": "2026-12-19T16:10:00Z"
+      }
+    ],
+    "resolution_note": null
+  },
+  {
+    "ticket_id": "TKT-1020",
+    "customer_id": "CUST-107",
+    "customer_email": "bram.jansen@deltagrid.nl",
+    "subject": "Downgrading Pro Monthly to Free before next renewal",
+    "category": "billing",
+    "priority": "low",
+    "status": "pending",
+    "created_at": "2026-12-19T11:00:00Z",
+    "messages": [
+      {
+        "role": "user",
+        "text": "We want to cancel our Pro Monthly (€99/month) plan and drop back to Free next month. Will we get a partial refund for December, and what happens to our historical data?",
+        "timestamp": "2026-12-19T11:00:00Z"
+      },
+      {
+        "role": "agent",
+        "text": "Monthly plans are non-refundable once charged, so canceling under Settings > Billing > Plan & Seats > Switch to Free stops the next renewal while keeping Pro active until period end. Historical telemetry beyond Free retention becomes read-only/archived. Let me know if you need help locating the button.",
+        "timestamp": "2026-12-19T12:20:00Z"
+      }
+    ],
+    "resolution_note": null
+  },
+  {
+    "ticket_id": "TKT-1021",
+    "customer_id": "CUST-108",
+    "customer_email": "ella.makinen@aurorasensors.fi",
+    "subject": "import keeps failing",
+    "category": "technical",
+    "priority": "medium",
+    "status": "open",
+    "created_at": "2026-12-21T12:05:00Z",
+    "messages": [
+      {
+        "role": "user",
+        "text": "import keeps failing every time i hit upload. tried twice already.",
+        "timestamp": "2026-12-21T12:05:00Z"
+      }
+    ],
+    "resolution_note": null
+  },
+  {
+    "ticket_id": "TKT-1022",
+    "customer_id": "CUST-112",
+    "customer_email": "ole.hansen@arcticcold.no",
+    "subject": "dashboard broken pls fix",
+    "category": "technical",
+    "priority": "low",
+    "status": "open",
+    "created_at": "2026-12-21T13:10:00Z",
+    "messages": [
+      {
+        "role": "user",
+        "text": "dashboard broken pls fix asap nothing showing up",
+        "timestamp": "2026-12-21T13:10:00Z"
+      }
+    ],
+    "resolution_note": null
+  },
+  {
+    "ticket_id": "TKT-1023",
+    "customer_id": "CUST-101",
+    "customer_email": "mikko.korhonen@konegrid.fi",
+    "subject": "cant login!!",
+    "category": "auth",
+    "priority": "medium",
+    "status": "open",
+    "created_at": "2026-12-21T14:00:00Z",
+    "messages": [
+      {
+        "role": "user",
+        "text": "cant login!! keeps rejecting me since morning",
+        "timestamp": "2026-12-21T14:00:00Z"
+      }
+    ],
+    "resolution_note": null
+  },
+  {
+    "ticket_id": "TKT-1024",
+    "customer_id": "CUST-111",
+    "customer_email": "sofia.berg@malmogreen.se",
+    "subject": "weird charge on card",
+    "category": "billing",
+    "priority": "medium",
+    "status": "open",
+    "created_at": "2026-12-21T14:40:00Z",
+    "messages": [
+      {
+        "role": "user",
+        "text": "hey our finance guy saw a weird charge from nordicpulse on the company card. what is that for?",
+        "timestamp": "2026-12-21T14:40:00Z"
+      }
+    ],
+    "resolution_note": null
+  },
+  {
+    "ticket_id": "TKT-1025",
+    "customer_id": "CUST-105",
+    "customer_email": "sanne.devries@polderlabs.nl",
+    "subject": "alerts not coming through",
+    "category": "technical",
+    "priority": "low",
+    "status": "pending",
+    "created_at": "2026-12-20T17:30:00Z",
+    "messages": [
+      {
+        "role": "user",
+        "text": "we didn't get any alerts last night even though one of the rooms spiked.",
+        "timestamp": "2026-12-20T17:30:00Z"
+      },
+      {
+        "role": "agent",
+        "text": "Could you share which alert channel you expect (email or webhook), the sensor ID, and the approximate UTC time of the spike so we can investigate?",
+        "timestamp": "2026-12-20T18:05:00Z"
+      }
+    ],
+    "resolution_note": null
+  },
+  {
+    "ticket_id": "TKT-1026",
+    "customer_id": "CUST-102",
+    "customer_email": "astrid.lindholm@skandiasense.se",
+    "subject": "need access for new guy",
+    "category": "auth",
+    "priority": "low",
+    "status": "pending",
+    "created_at": "2026-12-20T10:12:00Z",
+    "messages": [
+      {
+        "role": "user",
+        "text": "hi can u add our new technician to the account thanks",
+        "timestamp": "2026-12-20T10:12:00Z"
+      },
+      {
+        "role": "agent",
+        "text": "Organization Admins can invite new users under Settings > Organization > Users. Please confirm whether you need guidance selecting Admin, Operator, or Viewer permissions—we never need you to share their password.",
+        "timestamp": "2026-12-20T11:00:00Z"
+      }
+    ],
+    "resolution_note": null
+  },
+  {
+    "ticket_id": "TKT-1027",
+    "customer_id": "CUST-110",
+    "customer_email": "kasper.holm@fjordtelemetry.dk",
+    "subject": "Formal GDPR Article 17 data deletion request",
+    "category": "compliance",
+    "priority": "high",
+    "status": "escalated",
+    "created_at": "2026-12-21T08:05:00Z",
+    "messages": [
+      {
+        "role": "user",
+        "text": "Under GDPR Article 17 (Right to Erasure), please permanently delete all personal data, audit logs, and email records associated with three departing EU employees in our workspace and provide written confirmation.",
+        "timestamp": "2026-12-21T08:05:00Z"
+      },
+      {
+        "role": "agent",
+        "text": "Thank you for contacting us. I have stopped automated handling and escalated your GDPR data deletion request immediately to our Privacy & DPO Tier 2 team (privacy@nordicpulse.cloud), who will follow up directly.",
+        "timestamp": "2026-12-21T08:12:00Z"
+      }
+    ],
+    "resolution_note": null
+  },
+  {
+    "ticket_id": "TKT-1028",
+    "customer_id": "CUST-109",
+    "customer_email": "katrin.bauer@alpenwatt.de",
+    "subject": "Disputing €1,230 invoice charges on suspended account",
+    "category": "billing",
+    "priority": "high",
+    "status": "escalated",
+    "created_at": "2026-12-21T09:45:00Z",
+    "messages": [
+      {
+        "role": "user",
+        "text": "Our account is suspended yet we were billed €990 for an annual renewal plus €240 for extra seats (€1,230 total). We formally dispute these charges over €200 and expect a full review immediately.",
+        "timestamp": "2026-12-21T09:45:00Z"
+      },
+      {
+        "role": "agent",
+        "text": "I have acknowledged your dispute and escalated this immediately to Billing Tier 2 because the disputed amount exceeds €200. A specialist will review the invoices and contact you directly.",
+        "timestamp": "2026-12-21T09:50:00Z"
+      }
+    ],
+    "resolution_note": null
+  },
+  {
+    "ticket_id": "TKT-1029",
+    "customer_id": "CUST-106",
+    "customer_email": "henrik.sjoberg@nordfreight.se",
+    "subject": "URGENT: Production API key leaked on public GitHub repo",
+    "category": "compliance",
+    "priority": "urgent",
+    "status": "escalated",
+    "created_at": "2026-12-21T15:10:00Z",
+    "messages": [
+      {
+        "role": "user",
+        "text": "A developer accidentally committed our live NordicPulse Cloud API key to a public GitHub repository 30 minutes ago, and we are now seeing huge unexplained traffic spikes and 429 errors. Please treat this as a suspected security breach!",
+        "timestamp": "2026-12-21T15:10:00Z"
+      },
+      {
+        "role": "agent",
+        "text": "Do not send the API key here. I have immediately stopped standard troubleshooting and escalated this suspected security breach to our Security Incident Response Tier 2 team (security@nordicpulse.cloud) at urgent priority.",
+        "timestamp": "2026-12-21T15:12:00Z"
+      }
+    ],
+    "resolution_note": null
+  },
+  {
+    "ticket_id": "TKT-1030",
+    "customer_id": "CUST-103",
+    "customer_email": "laura.nieminen@balticwind.fi",
+    "subject": "Formal legal notice regarding alleged December P1 outage",
+    "category": "compliance",
+    "priority": "urgent",
+    "status": "escalated",
+    "created_at": "2026-12-21T16:00:00Z",
+    "messages": [
+      {
+        "role": "user",
+        "text": "Our external legal counsel is copied on this notice. Unless NordicPulse Cloud compensates us for alleged SLA breaches during the December 14 incident within 5 business days, we intend to initiate formal legal proceedings and notify our industry regulator.",
+        "timestamp": "2026-12-21T16:00:00Z"
+      },
+      {
+        "role": "agent",
+        "text": "We have received your message and escalated it immediately to our Legal & Executive Escalations Tier 2 team for direct follow-up.",
+        "timestamp": "2026-12-21T16:04:00Z"
+      }
+    ],
+    "resolution_note": null
+  }
+]

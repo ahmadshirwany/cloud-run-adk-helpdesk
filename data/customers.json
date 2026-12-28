@@ -1,0 +1,134 @@
+[
+  {
+    "customer_id": "CUST-101",
+    "email": "mikko.korhonen@konegrid.fi",
+    "company_name": "KoneGrid Oy",
+    "plan_tier": "Pro",
+    "billing_cycle": "annual",
+    "mrr_eur": 83,
+    "subscription_start_date": "2026-12-16",
+    "account_status": "active",
+    "region": "FI"
+  },
+  {
+    "customer_id": "CUST-102",
+    "email": "astrid.lindholm@skandiasense.se",
+    "company_name": "SkandiaSense AB",
+    "plan_tier": "Pro",
+    "billing_cycle": "annual",
+    "mrr_eur": 83,
+    "subscription_start_date": "2026-12-01",
+    "account_status": "active",
+    "region": "SE"
+  },
+  {
+    "customer_id": "CUST-103",
+    "email": "laura.nieminen@balticwind.fi",
+    "company_name": "BalticWind Energy Oyj",
+    "plan_tier": "Enterprise",
+    "billing_cycle": "annual",
+    "mrr_eur": 2400,
+    "subscription_start_date": "2025-04-01",
+    "account_status": "active",
+    "region": "FI"
+  },
+  {
+    "customer_id": "CUST-104",
+    "email": "lukas.weber@rheinwerk-iot.de",
+    "company_name": "RheinWerk IoT GmbH",
+    "plan_tier": "Pro",
+    "billing_cycle": "monthly",
+    "mrr_eur": 99,
+    "subscription_start_date": "2026-07-10",
+    "account_status": "past_due",
+    "region": "DE"
+  },
+  {
+    "customer_id": "CUST-105",
+    "email": "sanne.devries@polderlabs.nl",
+    "company_name": "PolderLabs B.V.",
+    "plan_tier": "Free",
+    "billing_cycle": "monthly",
+    "mrr_eur": 0,
+    "subscription_start_date": "2026-09-14",
+    "account_status": "active",
+    "region": "NL"
+  },
+  {
+    "customer_id": "CUST-106",
+    "email": "henrik.sjoberg@nordfreight.se",
+    "company_name": "NordFreight Logistics AB",
+    "plan_tier": "Enterprise",
+    "billing_cycle": "annual",
+    "mrr_eur": 1650,
+    "subscription_start_date": "2025-10-15",
+    "account_status": "active",
+    "region": "SE"
+  },
+  {
+    "customer_id": "CUST-107",
+    "email": "bram.jansen@deltagrid.nl",
+    "company_name": "DeltaGrid Systems B.V.",
+    "plan_tier": "Pro",
+    "billing_cycle": "monthly",
+    "mrr_eur": 99,
+    "subscription_start_date": "2026-05-03",
+    "account_status": "active",
+    "region": "NL"
+  },
+  {
+    "customer_id": "CUST-108",
+    "email": "ella.makinen@aurorasensors.fi",
+    "company_name": "Aurora Sensors Oy",
+    "plan_tier": "Free",
+    "billing_cycle": "monthly",
+    "mrr_eur": 0,
+    "subscription_start_date": "2026-11-22",
+    "account_status": "active",
+    "region": "FI"
+  },
+  {
+    "customer_id": "CUST-109",
+    "email": "katrin.bauer@alpenwatt.de",
+    "company_name": "AlpenWatt GmbH",
+    "plan_tier": "Pro",
+    "billing_cycle": "annual",
+    "mrr_eur": 83,
+    "subscription_start_date": "2026-02-18",
+    "account_status": "suspended",
+    "region": "DE"
+  },
+  {
+    "customer_id": "CUST-110",
+    "email": "kasper.holm@fjordtelemetry.dk",
+    "company_name": "FjordTelemetry A/S",
+    "plan_tier": "Enterprise",
+    "billing_cycle": "annual",
+    "mrr_eur": 3200,
+    "subscription_start_date": "2025-01-20",
+    "account_status": "active",
+    "region": "DK"
+  },
+  {
+    "customer_id": "CUST-111",
+    "email": "sofia.berg@malmogreen.se",
+    "company_name": "MalmoGreen HVAC AB",
+    "plan_tier": "Pro",
+    "billing_cycle": "monthly",
+    "mrr_eur": 149,
+    "subscription_start_date": "2026-08-05",
+    "account_status": "active",
+    "region": "SE"
+  },
+  {
+    "customer_id": "CUST-112",
+    "email": "ole.hansen@arcticcold.no",
+    "company_name": "ArcticCold Monitoring AS",
+    "plan_tier": "Free",
+    "billing_cycle": "monthly",
+    "mrr_eur": 0,
+    "subscription_start_date": "2026-10-30",
+    "account_status": "active",
+    "region": "NO"
+  }
+]
