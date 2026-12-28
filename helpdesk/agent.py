@@ -29,7 +29,7 @@ guides_agent =   Agent(
     name='guides_agent',
     description = "Answers how-to questions using the company IT guides.",
     instruction= "Always call search_guides first. Answer only from the passages, "
-                 "name the source file, and say you don't know if nothing f,its.",
+                 "name the source file, and say you don't know if nothing fits.",
     tools=[search_guides],
 )
 
