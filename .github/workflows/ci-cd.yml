@@ -31,8 +31,40 @@ jobs:
         run: for f in evals/*.json; do python -m json.tool "$f" > /dev/null; done
       - name: Run the approval tests
         run: python -m pytest ticket_approval/tests
-  deploy:
+
+  evals:
     needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      GOOGLE_GENAI_USE_ENTERPRISE: "TRUE"
+      GOOGLE_CLOUD_PROJECT: helpdesk-agent-demo-8492
+      GOOGLE_CLOUD_LOCATION: global
+      FIRESTORE_DATABASE: helpdesk-ci
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -r helpdesk/requirements.txt "google-adk[eval]==2.17.1"
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ env.PROJECT_ID }}
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: github-evals@helpdesk-agent-demo-8492.iam.gserviceaccount.com
+      - name: Start the MCP server and run the evals
+        run: |
+          python ticket_mcp/server.py > mcp.log 2>&1 &
+          for i in $(seq 1 30); do (echo > /dev/tcp/localhost/8000) 2>/dev/null && break; sleep 1; done
+          adk eval helpdesk evals/helpdesk.evalset.json --config_file_path evals/config.json --parallelism 1 --log_level error --print_detailed_results
+
+  deploy:
+    needs: [test, evals]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 30
