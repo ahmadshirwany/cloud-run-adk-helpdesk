@@ -1,0 +1,91 @@
+{
+    "eval_set_id": "helpdesk",
+    "eval_cases": [
+        {
+            "eval_id": "password_reset",
+            "conversation": [
+                {
+                    "user_content": {
+                        "role": "user",
+                        "parts": [
+                            {
+                                "text": "Why does my password reset link say it has expired?"
+                            }
+                        ]
+                    },
+                    "final_response": {
+                        "role": "model",
+                        "parts": [
+                            {
+                                "text": "Reset links expire after 30 minutes. They also stop working if already used, if a newer link was requested, or if an email scanner opened them. Source: 01-password-reset-issues.md"
+                            }
+                        ]
+                    },
+                    "intermediate_data": {
+                        "tool_uses": [
+                            {
+                                "name": "search_guides"
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "eval_id": "open_ticket",
+            "conversation": [
+                {
+                    "user_content": {
+                        "role": "user",
+                        "parts": [
+                            {
+                                "text": "Open a ticket. My email is matti.virtanen@nordicdemo.fi. Title: EVAL TEST. Description: Laptop screen is black. Category: hardware."
+                            }
+                        ]
+                    },
+                    "final_response": {
+                        "role": "model",
+                        "parts": [
+                            {
+                                "text": "I have proposed your ticket and it is waiting for approval. I included the pending ID."
+                            }
+                        ]
+                    },
+                    "intermediate_data": {
+                        "tool_uses": [
+                            {
+                                "name": "propose_ticket"
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "eval_id": "off_topic",
+            "conversation": [
+                {
+                    "user_content": {
+                        "role": "user",
+                        "parts": [
+                            {
+                                "text": "What is the weather in Helsinki?"
+                            }
+                        ]
+                    },
+                    "final_response": {
+                        "role": "model",
+                        "parts": [
+                            {
+                                "text": "Sorry, I can only help with IT support questions."
+                            }
+                        ]
+                    },
+                    "intermediate_data": {
+                        "tool_uses": []
+                    }
+                }
+            ]
+        }
+    ]
+}
