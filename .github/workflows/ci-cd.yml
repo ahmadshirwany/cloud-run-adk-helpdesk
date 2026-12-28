@@ -1,0 +1,33 @@
+name: CI/CD
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PROJECT_ID: helpdesk-agent-demo-8492
+  REGION: europe-north1
+  WIF_PROVIDER: projects/316424102264/locations/global/workloadIdentityPools/github/providers/helpdesk-repo
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -r ticket_approval/requirements.txt -r ticket_approval/requirements-dev.txt
+      - name: Check that all Python files compile
+        run: python -m compileall -q helpdesk ticket_mcp ticket_approval scripts
+      - name: Check that the eval files are valid JSON
+        run: for f in evals/*.json; do python -m json.tool "$f" > /dev/null; done
+      - name: Run the approval tests
+        run: python -m pytest ticket_approval/tests
