@@ -31,3 +31,28 @@ jobs:
         run: for f in evals/*.json; do python -m json.tool "$f" > /dev/null; done
       - name: Run the approval tests
         run: python -m pytest ticket_approval/tests
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ env.PROJECT_ID }}
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: github-deployer@helpdesk-agent-demo-8492.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Deploy the MCP server
+        run: gcloud run deploy ticket-mcp --source ./ticket_mcp --region "$REGION" --update-labels "commit-sha=$GITHUB_SHA" --quiet
+      - name: Deploy the approval page
+        run: gcloud run deploy ticket-approval --source ./ticket_approval --region "$REGION" --update-labels "commit-sha=$GITHUB_SHA" --quiet
+      - name: Deploy the agent
+        run: gcloud run deploy helpdesk-agent --source ./helpdesk --region "$REGION" --update-labels "commit-sha=$GITHUB_SHA" --quiet
