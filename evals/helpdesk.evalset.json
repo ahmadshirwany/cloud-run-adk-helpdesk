@@ -24,7 +24,7 @@
                     "intermediate_data": {
                         "tool_uses": [
                             {
-                                "name": "list_tickets"
+                                "name": "search_guides"
                             }
                         ]
                     }
