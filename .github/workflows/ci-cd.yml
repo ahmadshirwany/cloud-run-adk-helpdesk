@@ -59,9 +59,14 @@ jobs:
           service_account: github-evals@helpdesk-agent-demo-8492.iam.gserviceaccount.com
       - name: Start the MCP server and run the evals
         run: |
+          set -o pipefail
           python ticket_mcp/server.py > mcp.log 2>&1 &
           for i in $(seq 1 30); do (echo > /dev/tcp/localhost/8000) 2>/dev/null && break; sleep 1; done
-          adk eval helpdesk evals/helpdesk.evalset.json --config_file_path evals/config.json --parallelism 1 --log_level error --print_detailed_results
+          adk eval helpdesk evals/helpdesk.evalset.json --config_file_path evals/config.json --parallelism 1 --log_level error --print_detailed_results | tee eval.log
+          if grep -q "NOT_EVALUATED" eval.log; then
+            echo "::error::A check did not run, so the result can't be trusted."
+            exit 1
+          fi
 
   deploy:
     needs: [test, evals]
