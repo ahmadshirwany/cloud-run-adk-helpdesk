@@ -1,8 +1,10 @@
 # IT Helpdesk Agent on Google Cloud
 
+[![CI/CD](https://github.com/ahmadshirwany/cloud-run-adk-helpdesk/actions/workflows/ci-cd.yml/badge.svg?branch=main)](https://github.com/ahmadshirwany/cloud-run-adk-helpdesk/actions/workflows/ci-cd.yml)
+
 A small AI helpdesk agent that answers support questions from company guides and can propose support tickets. **A person must approve every ticket before it is created.**
 
-> **This is a learning project.** I built it to learn how AI agents work on Google Cloud: ADK, RAG, MCP, human approval and secure deployment. All companies, people and tickets are made up. It is a demo, not production software.
+> **This is a learning project.** I built it to learn how AI agents work on Google Cloud: ADK, RAG, MCP, human approval, evals and automatic deployment. All companies, people and tickets are made up. It is a demo, not production software.
 
 ## How it works
 
@@ -58,6 +60,24 @@ sequenceDiagram
     A-->>E: Shows the approved ticket
 ```
 
+## How a change goes live
+
+```mermaid
+flowchart LR
+    pr["Pull request"] --> t1["Tests"]
+    t1 -->|green| merge["Merge to main"]
+    merge --> t2["Tests again"]
+    t2 --> evals["10 agent evals"]
+    evals -->|pass| deploy["Deploy 3 services<br/>to Cloud Run"]
+    t1 -->|red| stop1["Merge is blocked"]
+    evals -->|fail| stop2["Nothing is deployed"]
+```
+
+- **Tests** check the code. **Evals** check the agent: did it call the right tool, and does its answer mean the same as the expected one?
+- `main` is protected. Changes need a pull request with green tests.
+- GitHub logs in to Google Cloud without a stored key (Workload Identity Federation). Only this repository's `main` branch can log in.
+- Evals use their own database, so they never touch real tickets.
+
 ## What I used
 
 | Part | Technology | What it does here |
@@ -68,6 +88,9 @@ sequenceDiagram
 | Approval page | FastAPI, plain HTML and JavaScript | A person approves or rejects each proposal |
 | Hosting | Cloud Run | Three private services that scale to zero |
 | Security | IAM, Secret Manager | One service account per service, PIN stored as a secret |
+| Logging | ADK callbacks, Cloud Logging | One JSON line per tool call: tool, status and time, without personal data |
+| Evals | ADK eval, Gemini as judge | 10 cases: guide facts, tickets, unknown topics, off-topic questions and a prompt injection |
+| CI/CD | GitHub Actions, Workload Identity Federation | Tests, evals and deployment on every merge to `main` |
 
 ## Project structure
 
@@ -75,6 +98,8 @@ sequenceDiagram
 helpdesk/          The agent: router, guides agent, tickets agent
 ticket_mcp/        MCP server with the ticket tools
 ticket_approval/   Approval page, API and tests
+evals/             Questions, expected answers and grading rules
+.github/workflows/ The CI/CD pipeline
 scripts/           Loads the guides into Firestore
 data/kb_docs/      12 sample support guides
 seed_ticket.py     Adds 6 sample tickets
@@ -228,6 +253,88 @@ gcloud run services proxy ticket-approval --region europe-north1 --port 9091
 
 Keep the agent on port 9090. It is the only port allowed in `helpdesk/Dockerfile`.
 
+## Set up automatic deployment (optional)
+
+Do this after the services work, from your own copy of the repository. The pipeline updates services that already exist.
+
+<details>
+<summary>Show the steps</summary>
+
+**1. Set the values** in the same terminal as before. `REPO` is case-sensitive:
+
+```bash
+export NUM=$(gcloud projects describe "$GOOGLE_CLOUD_PROJECT" --format="value(projectNumber)")
+export REPO="your-github-name/your-repo-name"
+gcloud services enable iamcredentials.googleapis.com sts.googleapis.com
+```
+
+**2. Create a separate database for the evals** and fill it:
+
+```bash
+gcloud firestore databases create --database=helpdesk-ci \
+  --location="$REGION" --type=firestore-native
+
+gcloud firestore indexes composite create --database=helpdesk-ci \
+  --collection-group=guides --query-scope=COLLECTION \
+  --field-config=vector-config='{"dimension":"768","flat":"{}"}',field-path=embedding
+
+FIRESTORE_DATABASE=helpdesk-ci python scripts/seed_firestore.py
+FIRESTORE_DATABASE=helpdesk-ci python seed_ticket.py
+```
+
+**3. Create one account for deploying and one for evals:**
+
+```bash
+gcloud iam service-accounts create github-deployer
+gcloud iam service-accounts create github-evals
+
+grant github-deployer roles/run.sourceDeveloper
+grant github-deployer roles/serviceusage.serviceUsageConsumer
+grant github-evals    roles/aiplatform.user
+
+# The eval account can use only the eval database
+gcloud projects add-iam-policy-binding "$GOOGLE_CLOUD_PROJECT" \
+  --member="serviceAccount:github-evals@$GOOGLE_CLOUD_PROJECT.iam.gserviceaccount.com" \
+  --role=roles/datastore.user \
+  --condition="expression=resource.name=='projects/$GOOGLE_CLOUD_PROJECT/databases/helpdesk-ci',title=ci-database-only"
+
+# The deployer may start services as these accounts. The last one builds the images
+for SA in "agent-sa@$GOOGLE_CLOUD_PROJECT.iam.gserviceaccount.com" \
+          "mcp-sa@$GOOGLE_CLOUD_PROJECT.iam.gserviceaccount.com" \
+          "approval-sa@$GOOGLE_CLOUD_PROJECT.iam.gserviceaccount.com" \
+          "$NUM-compute@developer.gserviceaccount.com"; do
+  gcloud iam service-accounts add-iam-policy-binding "$SA" \
+    --member="serviceAccount:github-deployer@$GOOGLE_CLOUD_PROJECT.iam.gserviceaccount.com" \
+    --role=roles/iam.serviceAccountUser
+done
+```
+
+**4. Let GitHub log in,** but only from your repository's `main` branch:
+
+```bash
+gcloud iam workload-identity-pools create github --location=global
+
+gcloud iam workload-identity-pools providers create-oidc helpdesk-repo \
+  --location=global --workload-identity-pool=github \
+  --issuer-uri="https://token.actions.githubusercontent.com" \
+  --attribute-mapping="google.subject=assertion.sub,attribute.repository=assertion.repository" \
+  --attribute-condition="assertion.repository=='$REPO' && assertion.ref=='refs/heads/main'"
+
+for SA in github-deployer github-evals; do
+  gcloud iam service-accounts add-iam-policy-binding "$SA@$GOOGLE_CLOUD_PROJECT.iam.gserviceaccount.com" \
+    --role=roles/iam.workloadIdentityUser \
+    --member="principalSet://iam.googleapis.com/projects/$NUM/locations/global/workloadIdentityPools/github/attribute.repository/$REPO"
+done
+```
+
+**5. Change the workflow.** In `.github/workflows/ci-cd.yml`, replace every `helpdesk-agent-demo-8492` with your project ID and `316424102264` with your project number.
+
+**6. Push to `main`** about 5 minutes later, because new permissions need time to spread. Then watch the run in the Actions tab.
+
+**7. Protect `main`:** add a branch ruleset that requires a pull request and the `test` check.
+
+</details>
+
 ## Try it
 
 1. Ask the agent: *"Why does my password reset link say it has expired?"* It should answer and name the guide it used.
@@ -270,18 +377,39 @@ pip install -r ticket_approval/requirements.txt -r ticket_approval/requirements-
 python -m pytest ticket_approval/tests
 ```
 
+**Run the evals.** They call Gemini and save test tickets, so use the `helpdesk-ci` database from the automatic deployment steps:
+
+```bash
+pip install -r helpdesk/requirements.txt "google-adk[eval]==2.17.1"
+export FIRESTORE_DATABASE=helpdesk-ci
+
+# Terminal 1
+python ticket_mcp/server.py
+
+# Terminal 2, also with FIRESTORE_DATABASE set
+adk eval helpdesk evals/helpdesk.evalset.json \
+  --config_file_path evals/config.json --parallelism 1 --print_detailed_results
+```
+
+Keep `--parallelism 1`, because the cases share one MCP connection. Run `unset FIRESTORE_DATABASE` afterwards to go back to the normal database.
+
 ## Design choices
 
 - **The agent can only propose.** Its ticket tool writes to `pending_tickets`, never to `tickets`.
 - **Approval is a separate service.** The agent has no access to it, so it can't approve its own proposals.
 - **Each service has its own account** with only the roles it needs.
-- **No keys in the code.** Services use IAM to talk to each other, and the PIN is in Secret Manager.
+- **No keys in the code or in GitHub.** Services use IAM to talk to each other, GitHub uses short-lived logins, and the PIN is in Secret Manager.
+- **Two gates before a release.** Tests block the merge, and evals block the deployment.
 
 ## What I learned
 
 - **Check and write together.** Two approvals at the same moment could create two tickets. One Firestore transaction fixed it.
 - **Login tokens expire.** The agent first made its token once at startup, and tokens last about an hour. Now it gets a fresh one when it connects.
 - **Cloud Run instances don't share memory.** MCP sessions could break with two instances, so I made the server stateless.
+- **An agent can claim something it didn't do.** With the ticket server off, it said it had proposed a ticket, but the log showed no tool call. I made the instruction stricter and added an eval that checks the tool was really called.
+- **Checking the tool call is not enough.** An empty test database gave correct tool calls and useless answers. Only the answer check caught it.
+- **A skipped check can look green.** ADK passes a case even when the judge could not run, so the pipeline stops if any check was not evaluated.
+- **Test the safety net.** I broke a test and an eval on purpose. The first blocked the merge, the second blocked the deployment.
 - **Three agents are more than this needs.** With three tools, one agent would be simpler, faster and cheaper. I used a router and two specialists to learn the pattern.
 
 ## Known limits
@@ -296,9 +424,9 @@ python -m pytest ticket_approval/tests
 
 ## Next steps
 
-- [ ] Log every tool call
-- [ ] Write an evaluation set, and use it to compare one agent with three
-- [ ] Run tests and deploy with GitHub Actions
+- [ ] Compare one agent with three, using the evals
+- [ ] Load guides automatically when a file is added, changed or deleted (Cloud Storage and Pub/Sub)
+- [ ] Read PDFs and scanned pages with Document AI
 
 ## If something goes wrong
 
@@ -308,6 +436,7 @@ python -m pytest ticket_approval/tests
 | `bind` error when starting the proxy | The port is in use. For the agent, also change the port in `helpdesk/Dockerfile` and deploy again |
 | `origin not allowed` in the agent chat | Open it on port 9090 |
 | Guide search fails with a missing index | Wait for the index from step 3 to finish |
+| A deployment is green, but the old version still answers | Traffic is fixed to an old version after a rollback. Run `gcloud run services update-traffic SERVICE --region europe-north1 --to-latest` |
 | The approval page returns 503 | The PIN secret isn't connected. Repeat step 8 |
 
 See the logs of any service:
