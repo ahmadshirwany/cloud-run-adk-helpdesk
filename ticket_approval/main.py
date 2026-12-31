@@ -87,7 +87,7 @@ def _approve_in_tx(
         raise HTTPException(status_code=404, detail="Pending ticket not found")
     data = snap.to_dict() or {}
     if data.get("state") != "awaiting_approval":
-        raise HTTPException(status_code=409, detail="Ticket is not awaiting approval")
+        raise HTTPException(status_code=400, detail="Ticket is not awaiting approval")
 
     ticket_data = {k: v for k, v in data.items() if k != "state"}
     ticket_data["status"] = "open"
